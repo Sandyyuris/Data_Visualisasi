@@ -92,7 +92,6 @@ Kembali ke jendela Terminal / Command Prompt tempat Streamlit berjalan, lalu tek
 
 ## Catatan Troubleshooting
 
-- **Tema masih gelap (*dark mode*) di browser:** Pastikan file `.streamlit/config.toml` sudah ada, hentikan server dengan `Ctrl + C`, lalu jalankan ulang `streamlit run app.py`. Jika masih gelap, klik menu titik tiga di pojok kanan atas halaman Streamlit -> **Settings** -> pilih tema **Custom Theme** atau **Light**.
 - **Perintah `streamlit` tidak dikenali:** Jalankan menggunakan modul Python secara langsung:
   ```bash
   python -m streamlit run app.py
