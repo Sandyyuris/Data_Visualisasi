@@ -45,12 +45,6 @@ git clone https://github.com/<username-github>/<nama-repository>.git
 cd <nama-repository>
 ```
 
-Atau jika file sudah ada di komputer (misalnya di folder `dashboard_interaktif`), buka Terminal / Command Prompt lalu arahkan ke folder tersebut:
-
-```bash
-cd "D:\Semester 5\Data Visualisasi\dashboard_interaktif"
-```
-
 ### 2. Buat Virtual Environment (Opsional, Disarankan)
 Langkah ini mencegah bentrok versi library dengan proyek Python lainnya.
 
