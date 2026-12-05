@@ -3,14 +3,16 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
+import plotly.io as pio
 import streamlit as st
 
 # ==============================================================================
 # 1. KONFIGURASI HALAMAN & PALET WARNA KONSISTEN
 # ==============================================================================
+pio.templates.default = "plotly_white"
+
 st.set_page_config(
     page_title="Dashboard Ketimpangan Sosial Ekonomi Indonesia (2018–2024)",
-    page_icon="📊",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -108,7 +110,7 @@ df = load_data()
 # ==============================================================================
 # 3. SIDEBAR: NAVIGASI 3 HALAMAN & FILTER GLOBAL
 # ==============================================================================
-st.sidebar.title("📊 Navigasi Dashboard")
+st.sidebar.title("Navigasi Dashboard")
 halaman = st.sidebar.radio(
     "Pilih Halaman:",
     [
@@ -119,7 +121,7 @@ halaman = st.sidebar.radio(
 )
 
 st.sidebar.markdown("---")
-st.sidebar.subheader("🎛️ Filter Global")
+st.sidebar.subheader("Filter Global")
 
 daftar_tahun = sorted(df["Tahun"].unique())
 tahun_pilih = st.sidebar.select_slider(
@@ -160,7 +162,7 @@ st.sidebar.caption(
 
 # Validasi jika filter dikosongkan pengguna
 if df_tahun.empty:
-    st.warning("⚠️ Tidak ada data yang cocok. Pilih minimal satu Gugus Pulau dan satu Tipe Wilayah di sidebar.")
+    st.warning("Tidak ada data yang cocok. Pilih minimal satu Gugus Pulau dan satu Tipe Wilayah di sidebar.")
     st.stop()
 
 
@@ -168,7 +170,7 @@ if df_tahun.empty:
 # HALAMAN 1: OVERVIEW (RINGKASAN NASIONAL)
 # ==============================================================================
 if halaman.startswith("1."):
-    st.title("🇮🇩 Overview Ketimpangan Sosial Ekonomi Indonesia (2018–2024)")
+    st.title("Overview Ketimpangan Sosial Ekonomi Indonesia (2018–2024)")
     st.markdown(
         f"Menampilkan rata-rata capaian **{len(df_tahun)} Kabupaten/Kota** "
         f"di **{df_tahun['Provinsi'].nunique()} Provinsi** untuk tahun **{tahun_pilih}** "
@@ -202,7 +204,7 @@ if halaman.startswith("1."):
     col_kiri, col_kanan = st.columns(2)
 
     with col_kiri:
-        st.subheader("📈 Tren Perkembangan Indikator (2018–2024)")
+        st.subheader("Tren Perkembangan Indikator (2018–2024)")
         indikator_tren = st.selectbox(
             "Pilih Indikator Tren:",
             options=list(LABEL_INDIKATOR.keys()),
@@ -234,7 +236,7 @@ if halaman.startswith("1."):
         st.plotly_chart(fig_tren, use_container_width=True)
 
     with col_kanan:
-        st.subheader("🧱 Pergeseran Komposisi Kategori IPM (2018–2024)")
+        st.subheader("Pergeseran Komposisi Kategori IPM (2018–2024)")
         komp = (
             df_filtered_all_years.groupby(["Tahun", "Kategori_IPM"])
             .size()
@@ -263,7 +265,7 @@ if halaman.startswith("1."):
         st.plotly_chart(fig_komp, use_container_width=True)
 
     # --- Ringkasan Antar Gugus Pulau ---
-    st.subheader(f"🏝️ Ringkasan Indikator per Gugus Pulau ({tahun_pilih})")
+    st.subheader(f"Ringkasan Indikator per Gugus Pulau ({tahun_pilih})")
     ringkasan_pulau = (
         df_tahun.groupby("Wilayah_Pulau", as_index=False)
         .agg(
@@ -283,10 +285,10 @@ if halaman.startswith("1."):
 # HALAMAN 2: ANALYSIS (KETIMPANGAN, KORELASI & SEGMENTASI)
 # ==============================================================================
 elif halaman.startswith("2."):
-    st.title(f"🔍 Analisis Ketimpangan, Korelasi & Segmentasi ({tahun_pilih})")
+    st.title(f"Analisis Ketimpangan, Korelasi & Segmentasi ({tahun_pilih})")
 
     # --- Bagian 1: Scatter Plot Interaktif (Korelasi & Paradoks TPT) ---
-    st.subheader("1️⃣ Analisis Korelasi Dua Variabel Antar Kabupaten/Kota")
+    st.subheader("1. Analisis Korelasi Dua Variabel Antar Kabupaten/Kota")
     col_opt1, col_opt2 = st.columns(2)
     with col_opt1:
         x_var = st.selectbox(
@@ -352,7 +354,7 @@ elif halaman.startswith("2."):
     st.markdown("---")
 
     # --- Bagian 2: Ranking Top 10 vs Bottom 10 ---
-    st.subheader(f"2️⃣ Peringkat Top 10 Tertinggi & Terendah ({tahun_pilih})")
+    st.subheader(f"2. Peringkat Top 10 Tertinggi & Terendah ({tahun_pilih})")
     indikator_rank = st.selectbox(
         "Pilih Indikator Peringkat:",
         options=list(LABEL_INDIKATOR.keys()),
@@ -405,7 +407,7 @@ elif halaman.startswith("2."):
     col_box, col_gen = st.columns(2)
 
     with col_box:
-        st.subheader("3️⃣ Kesenjangan Kota vs Kabupaten per Pulau")
+        st.subheader("3. Kesenjangan Kota vs Kabupaten per Pulau")
         urutan_pulau = df_tahun.groupby("Wilayah_Pulau")["IPM"].median().sort_values(ascending=False).index.tolist()
         fig_box = px.box(
             df_tahun,
@@ -421,7 +423,7 @@ elif halaman.startswith("2."):
         st.plotly_chart(fig_box, use_container_width=True)
 
     with col_gen:
-        st.subheader("4️⃣ Ketimpangan Gender TPT per Pulau")
+        st.subheader("4. Ketimpangan Gender TPT per Pulau")
         df_gen = (
             df_tahun.groupby("Wilayah_Pulau", as_index=False)[["TPT_Laki", "TPT_Perempuan", "TPT_Total"]]
             .mean()
@@ -456,7 +458,7 @@ elif halaman.startswith("2."):
 # HALAMAN 3: GEOGRAPHIC & DETAIL (PETA 38 PROVINSI & DRILL-DOWN KAB/KOTA)
 # ==============================================================================
 else:
-    st.title(f"🗺️ Peta Geospasial 38 Provinsi & Drill-Down Wilayah ({tahun_pilih})")
+    st.title(f"Peta Geospasial 38 Provinsi & Drill-Down Wilayah ({tahun_pilih})")
 
     indikator_peta = st.selectbox(
         "Pilih Indikator untuk Ditampilkan pada Peta:",
@@ -480,16 +482,11 @@ else:
     df_prov["Lat"] = df_prov["Provinsi"].map(lambda p: KOORDINAT_38_PROV[p][0])
     df_prov["Lon"] = df_prov["Provinsi"].map(lambda p: KOORDINAT_38_PROV[p][1])
 
-    # Skala warna: merah = kondisi kurang baik, biru/hijau = kondisi baik
-    skala_warna = "YlOrRd" if indikator_peta in ["Persentase_Miskin", "TPT_Total"] else "YlGnBu"
-
-# Pastikan tidak ada nilai kosong sebelum digambar ke peta
     df_prov_map = df_prov.dropna(subset=[indikator_peta, "Lat", "Lon"]).copy()
 
     # Skala warna: merah = kondisi kurang baik, biru/hijau = kondisi baik
     skala_warna = "YlOrRd" if indikator_peta in ["Persentase_Miskin", "TPT_Total"] else "YlGnBu"
 
-    # Parameter bersama untuk peta interaktif 38 Provinsi
     map_kwargs = dict(
         data_frame=df_prov_map,
         lat="Lat",
@@ -514,7 +511,6 @@ else:
         title=f"Sebaran Geospasial Rata-Rata {LABEL_INDIKATOR[indikator_peta]} — {df_prov_map['Provinsi'].nunique()} Provinsi ({tahun_pilih})"
     )
 
-    # Otomatis pakai scatter_map (Plotly 6+) atau fallback ke scatter_mapbox (Plotly 5 lama)
     if hasattr(px, "scatter_map"):
         fig_map = px.scatter_map(**map_kwargs, map_style="carto-positron")
     else:
@@ -526,7 +522,7 @@ else:
     st.markdown("---")
 
     # --- Panel Drill-Down Level Kabupaten/Kota per Provinsi ---
-    st.subheader("🔎 Drill-Down Detail Kabupaten/Kota per Provinsi")
+    st.subheader("Drill-Down Detail Kabupaten/Kota per Provinsi")
     daftar_prov_tersedia = sorted(df_tahun["Provinsi"].unique())
     default_idx = daftar_prov_tersedia.index("Jawa Timur") if "Jawa Timur" in daftar_prov_tersedia else 0
 
@@ -577,7 +573,7 @@ else:
         # Tombol unduh subset data hasil filter
         csv_bytes = df_detail[kolom_tampil].to_csv(index=False).encode("utf-8-sig")
         st.download_button(
-            label=f"⬇️ Unduh Data {prov_pilih} ({tahun_pilih}) (.csv)",
+            label=f"Unduh Data {prov_pilih} ({tahun_pilih}) (.csv)",
             data=csv_bytes,
             file_name=f"detail_{prov_pilih.lower().replace(' ', '_')}_{tahun_pilih}.csv",
             mime="text/csv"
