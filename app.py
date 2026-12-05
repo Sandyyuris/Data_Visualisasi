@@ -483,8 +483,15 @@ else:
     # Skala warna: merah = kondisi kurang baik, biru/hijau = kondisi baik
     skala_warna = "YlOrRd" if indikator_peta in ["Persentase_Miskin", "TPT_Total"] else "YlGnBu"
 
-    fig_map = px.scatter_mapbox(
-        df_prov,
+# Pastikan tidak ada nilai kosong sebelum digambar ke peta
+    df_prov_map = df_prov.dropna(subset=[indikator_peta, "Lat", "Lon"]).copy()
+
+    # Skala warna: merah = kondisi kurang baik, biru/hijau = kondisi baik
+    skala_warna = "YlOrRd" if indikator_peta in ["Persentase_Miskin", "TPT_Total"] else "YlGnBu"
+
+    # Parameter bersama untuk peta interaktif 38 Provinsi
+    map_kwargs = dict(
+        data_frame=df_prov_map,
         lat="Lat",
         lon="Lon",
         color=indikator_peta,
@@ -504,9 +511,15 @@ else:
         },
         zoom=3.8,
         center={"lat": -2.2, "lon": 118.0},
-        mapbox_style="carto-positron",
-        title=f"Sebaran Geospasial Rata-Rata {LABEL_INDIKATOR[indikator_peta]} — {df_prov['Provinsi'].nunique()} Provinsi ({tahun_pilih})"
+        title=f"Sebaran Geospasial Rata-Rata {LABEL_INDIKATOR[indikator_peta]} — {df_prov_map['Provinsi'].nunique()} Provinsi ({tahun_pilih})"
     )
+
+    # Otomatis pakai scatter_map (Plotly 6+) atau fallback ke scatter_mapbox (Plotly 5 lama)
+    if hasattr(px, "scatter_map"):
+        fig_map = px.scatter_map(**map_kwargs, map_style="carto-positron")
+    else:
+        fig_map = px.scatter_mapbox(**map_kwargs, mapbox_style="carto-positron")
+
     fig_map.update_layout(height=520, margin=dict(l=0, r=0, t=45, b=0))
     st.plotly_chart(fig_map, use_container_width=True)
 
